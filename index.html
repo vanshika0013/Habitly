@@ -1,13 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Habitly</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habitly</title>
+  <link rel="stylesheet" href="./index.css">
 </head>
 <body>
-    <h1>Habitly</h1>
-    <h2>Created by Vanshika</h2>
+  <header class="site-header">
+    <div class="header-1">
+      <img src="Images/habitlylogo.png" alt="Habitly Logo" class="logo">
+      <h1 class="heading">Habitly<span class="dot">&period;</span></h1>
+    </div>
+    <p class="date">Friday, December 18, 2026</p>
+  </header>
+
+  <main>
+    <section class="stat-container" aria-label="Habit Summary">
+      <div class="stat-card">
+        <h2 class="stat-value">3/6</h2>
+        <p class="stat-label">Done today</p>
+      </div>
+
+      <div class="stat-card">
+        <h2 class="stat-value">12 Days</h2>
+        <p class="stat-label">Best Streak</p>
+      </div>
+
+      <div class="stat-card">
+        <h2 class="stat-value">71%</h2>
+        <p class="stat-label">This week</p>
+      </div>
+    </section>
+
+    <section class="habits-section" aria-labelledby="habits-heading">
+      <h2 id="habits-heading" class="section-title">Your Habits</h2>
+
+      <div class="habits-grid">
+        <article class="habit-card completed">
+          <div class="habit-header">
+            <div class="habit-info">
+              <div class="habit-icon">💧</div>
+              <div>
+                <h3 class="habit-title">Drink water</h3>
+                <p class="habit-streak">🔥 <strong>12</strong> days</p>
+              </div>
+            </div>
+            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
+          </div>
+          <button class="habit-btn done">✓ Completed</button>
+        </article>
+
+        <article class="habit-card completed">
+          <div class="habit-header">
+            <div class="habit-info">
+              <div class="habit-icon">📚</div>
+              <div>
+                <h3 class="habit-title">Read 20 pages</h3>
+                <p class="habit-streak">🔥 <strong>7</strong> days</p>
+              </div>
+            </div>
+            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
+          </div>
+          <button class="habit-btn done">✓ Completed</button>
+        </article>
+
+        <article class="habit-card">
+          <div class="habit-header">
+            <div class="habit-info">
+              <div class="habit-icon">🏃</div>
+              <div>
+                <h3 class="habit-title">Morning run</h3>
+                <p class="habit-streak">🔥 <strong>4</strong> days</p>
+              </div>
+            </div>
+            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
+          </div>
+          <button class="habit-btn">Complete</button>
+        </article>
+
+        <article class="habit-card completed">
+          <div class="habit-header">
+            <div class="habit-info">
+              <div class="habit-icon">🧘</div>
+              <div>
+                <h3 class="habit-title">Meditate</h3>
+                <p class="habit-streak">🔥 <strong>3</strong> days</p>
+              </div>
+            </div>
+            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
+          </div>
+          <button class="habit-btn done">✓ Completed</button>
+        </article>
+
+        <article class="habit-card">
+          <div class="habit-header">
+            <div class="habit-info">
+              <div class="habit-icon">💻</div>
+              <div>
+                <h3 class="habit-title">Code for 1 hour</h3>
+                <p class="habit-streak">🔥 <strong>3</strong> days</p>
+              </div>
+            </div>
+            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
+          </div>
+          <button class="habit-btn">Complete</button>
+        </article>
+
+        <article class="habit-card">
+          <div class="habit-header">
+            <div class="habit-info">
+              <div class="habit-icon">🧠</div>
+              <div>
+                <h3 class="habit-title">DSA Practice</h3>
+                <p class="habit-streak">🔥 <strong>0</strong> days</p>
+              </div>
+            </div>
+            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
+          </div>
+          <button class="habit-btn">Complete</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with the CodGen Frontend Internship | <a href="https://codgen.in" target="_blank" rel="noopener noreferrer">codgen.in</a></p>
+  </footer>
 </body>
 </html>
