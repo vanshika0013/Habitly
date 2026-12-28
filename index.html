@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Habitly</title>
   <link rel="stylesheet" href="./index.css">
+  <script src="./script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -12,117 +13,139 @@
       <img src="Images/habitlylogo.png" alt="Habitly Logo" class="logo">
       <h1 class="heading">Habitly<span class="dot">&period;</span></h1>
     </div>
-    <p class="date">Friday, December 18, 2026</p>
+    <p class="date" id="today-date"></p>
   </header>
 
   <main>
+    <section class="quote-card" aria-label="Daily Quote">
+      <div class="quote-content">
+        <p class="quote-label">Daily Inspiration</p>
+        <blockquote class="quote-text" id="quote-text">Loading...</blockquote>
+        <p class="quote-author" id="quote-author"></p>
+      </div>
+      <button
+        type="button"
+        class="quote-refresh-btn"
+        id="quote-refresh-btn"
+        aria-label="Load a new quote"
+        title="New quote"
+      >↻</button>
+    </section>
+
     <section class="stat-container" aria-label="Habit Summary">
       <div class="stat-card">
-        <h2 class="stat-value">3/6</h2>
+        <h2 class="stat-value" id="stat-done">0/0</h2>
         <p class="stat-label">Done today</p>
       </div>
 
       <div class="stat-card">
-        <h2 class="stat-value">12 Days</h2>
-        <p class="stat-label">Best Streak</p>
+        <h2 class="stat-value" id="stat-total">0</h2>
+        <p class="stat-label">Total habits</p>
       </div>
 
       <div class="stat-card">
-        <h2 class="stat-value">71%</h2>
-        <p class="stat-label">This week</p>
+        <h2 class="stat-value" id="stat-rate">0%</h2>
+        <p class="stat-label">Today's progress</p>
       </div>
+    </section>
+
+    <section class="add-habit-section" aria-labelledby="add-habit-heading">
+      <h2 id="add-habit-heading" class="section-title">Add a Habit</h2>
+      <form id="habit-form" class="habit-form" novalidate>
+        <div class="form-row">
+          <div class="input-group">
+            <label for="habit-input" class="visually-hidden">Habit name</label>
+            <input
+              type="text"
+              id="habit-input"
+              name="habitName"
+              class="habit-input"
+              placeholder="e.g., Walk 10,000 steps"
+              maxlength="60"
+              autocomplete="off"
+              enterkeyhint="done"
+              aria-invalid="false"
+              data-error="habit-error"
+              required
+            >
+          </div>
+          <button type="submit" class="add-btn">Add Habit</button>
+        </div>
+
+        <fieldset class="emoji-picker">
+          <legend class="emoji-legend">Pick an emoji</legend>
+          <div class="emoji-options">
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="💧" checked>
+              <span aria-hidden="true">💧</span>
+              <span class="visually-hidden">Water drop</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="📚">
+              <span aria-hidden="true">📚</span>
+              <span class="visually-hidden">Books</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="🏃">
+              <span aria-hidden="true">🏃</span>
+              <span class="visually-hidden">Running</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="🧘">
+              <span aria-hidden="true">🧘</span>
+              <span class="visually-hidden">Meditation</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="💻">
+              <span aria-hidden="true">💻</span>
+              <span class="visually-hidden">Laptop</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="🧠">
+              <span aria-hidden="true">🧠</span>
+              <span class="visually-hidden">Brain</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="💪">
+              <span aria-hidden="true">💪</span>
+              <span class="visually-hidden">Strength</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="🥗">
+              <span aria-hidden="true">🥗</span>
+              <span class="visually-hidden">Healthy food</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="😴">
+              <span aria-hidden="true">😴</span>
+              <span class="visually-hidden">Sleep</span>
+            </label>
+            <label class="emoji-option">
+              <input type="radio" name="habitEmoji" value="✍️">
+              <span aria-hidden="true">✍️</span>
+              <span class="visually-hidden">Writing</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p id="habit-error" class="form-error" role="status" aria-live="polite"></p>
+      </form>
     </section>
 
     <section class="habits-section" aria-labelledby="habits-heading">
       <h2 id="habits-heading" class="section-title">Your Habits</h2>
-
-      <div class="habits-grid">
-        <article class="habit-card completed">
-          <div class="habit-header">
-            <div class="habit-info">
-              <div class="habit-icon">💧</div>
-              <div>
-                <h3 class="habit-title">Drink water</h3>
-                <p class="habit-streak">🔥 <strong>12</strong> days</p>
-              </div>
-            </div>
-            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
-          </div>
-          <button class="habit-btn done">✓ Completed</button>
-        </article>
-
-        <article class="habit-card completed">
-          <div class="habit-header">
-            <div class="habit-info">
-              <div class="habit-icon">📚</div>
-              <div>
-                <h3 class="habit-title">Read 20 pages</h3>
-                <p class="habit-streak">🔥 <strong>7</strong> days</p>
-              </div>
-            </div>
-            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
-          </div>
-          <button class="habit-btn done">✓ Completed</button>
-        </article>
-
-        <article class="habit-card">
-          <div class="habit-header">
-            <div class="habit-info">
-              <div class="habit-icon">🏃</div>
-              <div>
-                <h3 class="habit-title">Morning run</h3>
-                <p class="habit-streak">🔥 <strong>4</strong> days</p>
-              </div>
-            </div>
-            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
-          </div>
-          <button class="habit-btn">Complete</button>
-        </article>
-
-        <article class="habit-card completed">
-          <div class="habit-header">
-            <div class="habit-info">
-              <div class="habit-icon">🧘</div>
-              <div>
-                <h3 class="habit-title">Meditate</h3>
-                <p class="habit-streak">🔥 <strong>3</strong> days</p>
-              </div>
-            </div>
-            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
-          </div>
-          <button class="habit-btn done">✓ Completed</button>
-        </article>
-
-        <article class="habit-card">
-          <div class="habit-header">
-            <div class="habit-info">
-              <div class="habit-icon">💻</div>
-              <div>
-                <h3 class="habit-title">Code for 1 hour</h3>
-                <p class="habit-streak">🔥 <strong>3</strong> days</p>
-              </div>
-            </div>
-            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
-          </div>
-          <button class="habit-btn">Complete</button>
-        </article>
-
-        <article class="habit-card">
-          <div class="habit-header">
-            <div class="habit-info">
-              <div class="habit-icon">🧠</div>
-              <div>
-                <h3 class="habit-title">DSA Practice</h3>
-                <p class="habit-streak">🔥 <strong>0</strong> days</p>
-              </div>
-            </div>
-            <button class="delete-btn" aria-label="Delete habit">🗑️</button>
-          </div>
-          <button class="habit-btn">Complete</button>
-        </article>
-      </div>
+      <div id="habits-grid" class="habits-grid"></div>
     </section>
   </main>
+
+  <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title" closedby="any">
+    <h1 id="delete-dialog-title" class="dialog-title">Delete habit?</h1>
+    <p id="delete-dialog-text" class="dialog-text"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="dialog-btn dialog-cancel" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="dialog-btn dialog-confirm">Delete</button>
+    </form>
+  </dialog>
 
   <footer class="site-footer">
     <p>Built with the CodGen Frontend Internship | <a href="https://codgen.in" target="_blank" rel="noopener noreferrer">codgen.in</a></p>
