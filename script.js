@@ -11,12 +11,12 @@ const FALLBACK_QUOTES = [
 ];
 
 const DEFAULT_HABIT_TEMPLATES = [
-  { name: 'Drink water', emoji: '💧', completedToday: true },
-  { name: 'Read 20 pages', emoji: '📚', completedToday: true },
-  { name: 'Morning run', emoji: '🏃', completedToday: false },
-  { name: 'Meditate', emoji: '🧘', completedToday: true },
-  { name: 'Code for 1 hour', emoji: '💻', completedToday: false },
-  { name: 'DSA Practice', emoji: '🧠', completedToday: false }
+  { name: 'Drink water', emoji: '💧', daysAgoList: [0, 1, 2, 3, 4] },
+  { name: 'Read 20 pages', emoji: '📚', daysAgoList: [0, 1, 2, 4, 6] },
+  { name: 'Morning run', emoji: '🏃', daysAgoList: [1, 2, 5] },
+  { name: 'Meditate', emoji: '🧘', daysAgoList: [0, 1, 3, 6] },
+  { name: 'Code for 1 hour', emoji: '💻', daysAgoList: [2, 3, 4, 5] },
+  { name: 'DSA Practice', emoji: '🧠', daysAgoList: [1, 4] }
 ];
 
 const elements = {
@@ -25,23 +25,47 @@ const elements = {
   quoteAuthor: document.getElementById('quote-author'),
   quoteRefreshBtn: document.getElementById('quote-refresh-btn'),
   statDone: document.getElementById('stat-done'),
-  statTotal: document.getElementById('stat-total'),
-  statRate: document.getElementById('stat-rate'),
+  statBestStreak: document.getElementById('stat-best-streak'),
+  statWeekRate: document.getElementById('stat-week-rate'),
+  weeklyChart: document.getElementById('weekly-chart'),
   habitForm: document.getElementById('habit-form'),
   habitInput: document.getElementById('habit-input'),
   habitError: document.getElementById('habit-error'),
+  filterButtons: Array.from(document.querySelectorAll('.filter-btn')),
   habitsGrid: document.getElementById('habits-grid'),
   deleteDialog: document.getElementById('delete-dialog'),
   deleteDialogText: document.getElementById('delete-dialog-text')
 };
 
 let habits = [];
+let currentFilter = 'all';
 let pendingDeleteId = null;
 let lastFallbackIndex = -1;
 
 // Date & utility helpers
+function getDateString(daysAgo = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return d.toLocaleDateString('en-CA');
+}
+
 function getTodayDate() {
-  return new Date().toLocaleDateString('en-CA');
+  return getDateString(0);
+}
+
+function getLastSevenDays() {
+  const days = [];
+  for (let daysAgo = 6; daysAgo >= 0; daysAgo -= 1) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    days.push({
+      date: d.toLocaleDateString('en-CA'),
+      label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      fullLabel: d.toLocaleDateString('en-US', { weekday: 'long' }),
+      isToday: daysAgo === 0
+    });
+  }
+  return days;
 }
 
 function formatDisplayDate(date = new Date()) {
@@ -51,6 +75,10 @@ function formatDisplayDate(date = new Date()) {
     month: 'long',
     day: 'numeric'
   });
+}
+
+function formatDaysLabel(count) {
+  return `${count} ${count === 1 ? 'day' : 'days'}`;
 }
 
 function createId() {
@@ -73,14 +101,66 @@ function isCompletedToday(habit, today) {
   return Array.isArray(habit.completedDates) && habit.completedDates.includes(today);
 }
 
+// Pure streak & weekly analytics functions
+function calculateStreak(completedDates) {
+  if (!Array.isArray(completedDates) || completedDates.length === 0) {
+    return 0;
+  }
+
+  const dateSet = new Set(completedDates);
+  const today = getDateString(0);
+  let daysAgo = dateSet.has(today) ? 0 : 1;
+  let streak = 0;
+
+  while (dateSet.has(getDateString(daysAgo))) {
+    streak += 1;
+    daysAgo += 1;
+  }
+
+  return streak;
+}
+
+function calculateBestStreak(list) {
+  if (list.length === 0) return 0;
+  return list.reduce((best, habit) => Math.max(best, calculateStreak(habit.completedDates)), 0);
+}
+
+function buildWeeklyData(list) {
+  const total = list.length;
+  return getLastSevenDays().map((day) => {
+    const completed = total === 0
+      ? 0
+      : list.filter((habit) => habit.completedDates.includes(day.date)).length;
+    const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    return { ...day, completed, total, percent };
+  });
+}
+
+function calculateWeeklyRate(weeklyData) {
+  const totalPossible = weeklyData.reduce((sum, day) => sum + day.total, 0);
+  if (totalPossible === 0) return 0;
+  const totalCompleted = weeklyData.reduce((sum, day) => sum + day.completed, 0);
+  return Math.round((totalCompleted / totalPossible) * 100);
+}
+
+function getFilteredHabits(list, filter, today) {
+  if (filter === 'done') {
+    return list.filter((habit) => isCompletedToday(habit, today));
+  }
+  if (filter === 'pending') {
+    return list.filter((habit) => !isCompletedToday(habit, today));
+  }
+  return list;
+}
+
 // Initial seed & persistence
 function createDefaultHabits() {
-  const today = getTodayDate();
   return DEFAULT_HABIT_TEMPLATES.map((template) => ({
     id: createId(),
     name: template.name,
     emoji: template.emoji,
-    completedDates: template.completedToday ? [today] : []
+    completedDates: template.daysAgoList.map((daysAgo) => getDateString(daysAgo))
   }));
 }
 
@@ -163,29 +243,44 @@ function getSelectedEmoji() {
 }
 
 // Rendering
-function createEmptyState() {
+function createEmptyState(filter, hasHabits) {
+  if (!hasHabits) {
+    return `
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">🌱</div>
+        <h3 class="empty-state-title">No habits yet</h3>
+        <p class="empty-state-text">Add your first habit above to start building your daily routine.</p>
+      </div>
+    `;
+  }
+
+  if (filter === 'done') {
+    return `
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">⏳</div>
+        <h3 class="empty-state-title">No habits completed yet today</h3>
+        <p class="empty-state-text">Switch to All or Pending to check off your first habit for today.</p>
+      </div>
+    `;
+  }
+
   return `
     <div class="empty-state">
-      <div class="empty-state-icon" aria-hidden="true">🌱</div>
-      <h3 class="empty-state-title">No habits yet</h3>
-      <p class="empty-state-text">Add your first habit above to start building your daily routine.</p>
+      <div class="empty-state-icon" aria-hidden="true">🎉</div>
+      <h3 class="empty-state-title">All caught up for today!</h3>
+      <p class="empty-state-text">You have completed every habit on your list. Great work!</p>
     </div>
   `;
 }
 
 function createHabitCard(habit, today = getTodayDate()) {
   const done = isCompletedToday(habit, today);
+  const streak = calculateStreak(habit.completedDates);
   const safeId = escapeHtml(habit.id);
   const safeName = escapeHtml(habit.name);
   const safeEmoji = escapeHtml(habit.emoji);
-  const totalCheckIns = habit.completedDates.length;
-  const statusText = done
-    ? 'Done today'
-    : totalCheckIns === 1
-      ? '1 day logged'
-      : totalCheckIns > 1
-        ? `${totalCheckIns} days logged`
-        : 'Not done yet today';
+  const streakUnit = streak === 1 ? 'day' : 'days';
+  const streakAriaLabel = `${streak} ${streakUnit} streak`;
 
   return `
     <article class="habit-card${done ? ' completed' : ''}" data-id="${safeId}">
@@ -194,7 +289,9 @@ function createHabitCard(habit, today = getTodayDate()) {
           <div class="habit-icon" aria-hidden="true">${safeEmoji}</div>
           <div class="habit-details">
             <h3 class="habit-title">${safeName}</h3>
-            <p class="habit-status">${statusText}</p>
+            <p class="habit-streak${streak === 0 ? ' is-zero' : ''}" aria-label="${streakAriaLabel}">
+              <span aria-hidden="true">🔥</span> <strong>${streak}</strong> ${streakUnit}
+            </p>
           </div>
         </div>
         <button
@@ -217,26 +314,72 @@ function createHabitCard(habit, today = getTodayDate()) {
   `;
 }
 
-function updateSummary(list, today) {
+function renderWeeklyChart(weeklyData) {
+  elements.weeklyChart.innerHTML = weeklyData.map((day) => {
+    const dayClasses = `chart-day${day.isToday ? ' is-today' : ''}`;
+    const fillClasses = `chart-bar-fill${day.percent === 0 ? ' is-zero' : ''}`;
+    const dayText = day.isToday ? `${day.fullLabel} (Today)` : day.fullLabel;
+    const ariaLabel = `${dayText}: ${day.percent}% completed (${day.completed} of ${day.total} habits)`;
+
+    return `
+      <li class="${dayClasses}" ${day.isToday ? 'aria-current="date"' : ''} aria-label="${ariaLabel}" title="${ariaLabel}">
+        <span class="chart-percent" aria-hidden="true">${day.percent}%</span>
+        <div class="chart-bar-track" aria-hidden="true">
+          <div class="${fillClasses}" style="height: ${day.percent}%"></div>
+        </div>
+        <span class="chart-label" aria-hidden="true">${day.label}</span>
+      </li>
+    `;
+  }).join('');
+}
+
+function updateSummary(list, weeklyData, today) {
   const total = list.length;
   const doneCount = list.filter((habit) => isCompletedToday(habit, today)).length;
-  const rate = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+  const bestStreak = calculateBestStreak(list);
+  const weekRate = calculateWeeklyRate(weeklyData);
 
   elements.statDone.textContent = `${doneCount}/${total}`;
-  elements.statTotal.textContent = String(total);
-  elements.statRate.textContent = `${rate}%`;
+  elements.statBestStreak.textContent = formatDaysLabel(bestStreak);
+  elements.statWeekRate.textContent = `${weekRate}%`;
+}
+
+function updateFilterControls(list, today) {
+  const doneCount = list.filter((habit) => isCompletedToday(habit, today)).length;
+  const counts = {
+    all: list.length,
+    done: doneCount,
+    pending: list.length - doneCount
+  };
+
+  elements.filterButtons.forEach((button) => {
+    const filter = button.dataset.filter;
+    const isActive = filter === currentFilter;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+
+    const badge = button.querySelector('.filter-count');
+    if (badge && Object.hasOwn(counts, filter)) {
+      badge.textContent = String(counts[filter]);
+    }
+  });
 }
 
 function renderHabits(list = habits) {
   const today = getTodayDate();
-  updateSummary(list, today);
+  const weeklyData = buildWeeklyData(list);
 
-  if (list.length === 0) {
-    elements.habitsGrid.innerHTML = createEmptyState();
+  updateSummary(list, weeklyData, today);
+  renderWeeklyChart(weeklyData);
+  updateFilterControls(list, today);
+
+  const visibleHabits = getFilteredHabits(list, currentFilter, today);
+  if (visibleHabits.length === 0) {
+    elements.habitsGrid.innerHTML = createEmptyState(currentFilter, list.length > 0);
     return;
   }
 
-  elements.habitsGrid.innerHTML = list.map((habit) => createHabitCard(habit, today)).join('');
+  elements.habitsGrid.innerHTML = visibleHabits.map((habit) => createHabitCard(habit, today)).join('');
 }
 
 // Habit actions
@@ -372,6 +515,15 @@ function handleFormSubmit(event) {
   elements.habitInput.focus();
 }
 
+function handleFilterClick(event) {
+  const button = event.currentTarget;
+  const nextFilter = button.dataset.filter;
+  if (!nextFilter || nextFilter === currentFilter) return;
+
+  currentFilter = nextFilter;
+  renderHabits(habits);
+}
+
 function handleGridClick(event) {
   const button = event.target.closest('button[data-action]');
   if (!button) return;
@@ -402,6 +554,10 @@ function init() {
     if (elements.habitError.textContent) {
       setFormError('');
     }
+  });
+
+  elements.filterButtons.forEach((button) => {
+    button.addEventListener('click', handleFilterClick);
   });
 
   elements.habitsGrid.addEventListener('click', handleGridClick);

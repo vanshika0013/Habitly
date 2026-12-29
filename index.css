@@ -183,7 +183,7 @@ a:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .stat-card {
@@ -213,6 +213,171 @@ a:focus-visible {
   font-size: 14px;
   color: var(--text-muted);
   font-weight: 500;
+}
+
+/* Weekly Progress Chart */
+.chart-section {
+  margin-bottom: var(--space-4);
+}
+
+.chart-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-3);
+}
+
+.chart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.chart-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.chart-legend-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-teal-dark);
+  background-color: var(--color-teal-soft);
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-teal);
+}
+
+.chart-body {
+  position: relative;
+  padding-left: 44px;
+}
+
+.chart-gridlines {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.chart-gridlines span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 11px;
+  font-weight: 600;
+  color: #94A3B8;
+  line-height: 1;
+}
+
+.chart-gridlines span::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px dashed var(--border-soft);
+}
+
+.weekly-chart {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+  position: relative;
+  z-index: 1;
+}
+
+.chart-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.chart-percent {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  height: 16px;
+  line-height: 16px;
+}
+
+.chart-day.is-today .chart-percent {
+  color: var(--color-teal-dark);
+  font-weight: 700;
+}
+
+.chart-bar-track {
+  width: 100%;
+  max-width: 48px;
+  height: 152px;
+  background-color: var(--bg-icon);
+  border-radius: var(--space-1);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.chart-day.is-today .chart-bar-track {
+  background-color: var(--color-teal-soft);
+  border-color: rgba(20, 184, 166, 0.45);
+}
+
+.chart-bar-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, #334155 0%, var(--color-navy) 100%);
+  border-radius: var(--space-1) var(--space-1) 0 0;
+  transition: height 0.35s ease;
+}
+
+.chart-day.is-today .chart-bar-fill {
+  background: linear-gradient(180deg, #2DD4BF 0%, var(--color-teal-dark) 100%);
+}
+
+.chart-bar-fill.is-zero {
+  background: transparent;
+}
+
+.chart-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.chart-day.is-today .chart-label {
+  background-color: var(--color-teal);
+  color: var(--color-white);
 }
 
 /* Add Habit Section */
@@ -371,6 +536,75 @@ a:focus-visible {
 }
 
 /* Habits Section */
+.habits-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.habits-toolbar .section-title {
+  margin-bottom: 0;
+}
+
+.filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-icon);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-btn:hover {
+  color: var(--color-navy);
+}
+
+.filter-btn.active {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  box-shadow: 0 2px 8px rgba(11, 31, 58, 0.16);
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--border-soft);
+  color: var(--color-navy);
+}
+
+.filter-btn.active .filter-count {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--color-white);
+}
+
 .habits-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -442,14 +676,27 @@ a:focus-visible {
   overflow-wrap: break-word;
 }
 
-.habit-status {
-  color: var(--text-muted);
+.habit-streak {
+  color: var(--color-teal-dark);
   font-size: 13px;
   font-weight: 500;
 }
 
-.habit-card.completed .habit-status {
+.habit-streak strong {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.habit-card.completed .habit-streak strong {
   color: var(--color-teal-dark);
+}
+
+.habit-streak.is-zero {
+  color: var(--text-muted);
+}
+
+.habit-streak.is-zero strong {
+  color: var(--text-muted);
 }
 
 .delete-btn {
@@ -641,6 +888,44 @@ a:focus-visible {
 
   .form-row {
     flex-direction: column;
+  }
+
+  .chart-card {
+    padding: var(--space-2);
+  }
+
+  .chart-body {
+    padding-left: 36px;
+  }
+
+  .weekly-chart {
+    gap: 6px;
+  }
+
+  .chart-label {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+
+  .chart-percent {
+    font-size: 11px;
+  }
+
+  .habits-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 13px;
   }
 
   .quote-card {
